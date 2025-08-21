@@ -1,38 +1,76 @@
-<div class="container mt-4">
-  <h2>Liste des Outils</h2>
-
-  <div class="mb-3 text-end">
-    <button class="btn btn-primary" (click)="onAdd()">
-      Ajouter un outil
+<div class="container">
+  <div class="header">
+    <h2>Tool Management</h2>
+    <button class="btn btn-primary" (click)="goToAdd()">
+      <i class="pi pi-plus"></i> Ajouter un outil
     </button>
   </div>
 
-  <table class="table table-bordered table-striped">
-    <thead class="table-dark">
-      <tr>
-        <th>ID</th>
-        <th>Nom</th>
-        <th>Description</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let tool of tools">
-        <td>{{ tool.id }}</td>
-        <td>{{ tool.name }}</td>
-        <td>{{ tool.description }}</td>
-        <td>
-          <button class="btn btn-sm btn-warning me-2" (click)="onEdit(tool)">
-            Modifier
-          </button>
-          <button class="btn btn-sm btn-danger" (click)="onDelete(tool.id)">
-            Supprimer
-          </button>
-        </td>
-      </tr>
-      <tr *ngIf="tools.length === 0">
-        <td colspan="4" class="text-center">Aucun outil trouvé</td>
-      </tr>
-    </tbody>
-  </table>
+  <!-- Tools table -->
+  <div class="tools-container">
+    <div *ngIf="tools.length === 0" class="no-tools">
+      <p>Aucun outil trouvé</p>
+    </div>
+
+    <div *ngIf="tools.length > 0" class="table-container">
+      <table class="tools-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Catégorie</th>
+            <th>Statut</th>
+            <th>Modèle IA</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tool of tools" class="tool-row">
+            <td>{{ tool.id }}</td>
+            <td class="tool-name">{{ tool.name }}</td>
+            <td class="tool-description">{{ tool.description || '-' }}</td>
+            <td>
+              <span class="category-badge">
+                {{ getCategoryLabel(tool.category) }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(tool.status)">
+                {{ getStatusLabel(tool.status) }}
+              </span>
+            </td>
+            <td>{{ tool.aiModelName || tool.aiModelId }}</td>
+            <td class="actions">
+              <button class="btn btn-edit" (click)="goToEdit(tool.id!)" title="Modifier">
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button class="btn btn-delete" (click)="deleteTool(tool.id!)" title="Supprimer">
+                <i class="pi pi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="totalElements > pageSize" class="pagination">
+      <button 
+        [disabled]="currentPage === 0" 
+        (click)="onPageChange(currentPage - 1)"
+        class="btn btn-secondary">
+        Précédent
+      </button>
+      <span class="page-info">
+        Page {{ currentPage + 1 }} sur {{ Math.ceil(totalElements / pageSize) }}
+      </span>
+      <button 
+        [disabled]="(currentPage + 1) * pageSize >= totalElements" 
+        (click)="onPageChange(currentPage + 1)"
+        class="btn btn-secondary">
+        Suivant
+      </button>
+    </div>
+  </div>
 </div>

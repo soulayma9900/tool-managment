@@ -1,20 +1,191 @@
-<div class="container mt-4">
-  <h2 *ngIf="!isEditMode">Ajouter un Outil</h2>
-  <h2 *ngIf="isEditMode">Modifier l'Outil</h2>
+<div class="container">
+  <div class="header">
+    <h2 *ngIf="isEdit">Edit Tool</h2>
+    <h2 *ngIf="!isEdit">Create a New Tool</h2>
+    <button class="btn btn-secondary" (click)="cancel()">
+      <i class="pi pi-arrow-left"></i> Back
+    </button>
+  </div>
 
-  <form [formGroup]="toolForm" (ngSubmit)="onSubmit()" novalidate>
-    <div class="mb-3">
-      <label for="name" class="form-label">Nom :</label>
-      <input
-        type="text"
-        id="name"
-        class="form-control"
-        formControlName="name"
-      />
-      <div *ngIf="toolForm.get('name')?.touched && toolForm.get('name')?.invalid" class="text-danger">
-        Le nom est obligatoire et doit contenir au maximum 255 caractères
+  <!-- Loading state -->
+  <div *ngIf="loading" class="loading">
+    <p>Loading...</p>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Form -->
+  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" class="tool-form">
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="name">Tool Name *</label>
+        <input 
+          id="name"
+          type="text" 
+          formControlName="name"
+          [class.invalid]="isFieldInvalid('name')"
+          placeholder="Enter tool name" />
+        <div *ngIf="isFieldInvalid('name')" class="error-message">
+          {{ getFieldError('name') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category *</label>
+        <select 
+          id="category"
+          formControlName="category"
+          [class.invalid]="isFieldInvalid('category')">
+          <option value="">Select a category</option>
+          <option *ngFor="let cat of toolCategories" [value]="cat">
+            {{ getCategoryLabel(cat) }}
+          </option>
+        </select>
+        <div *ngIf="isFieldInvalid('category')" class="error-message">
+          {{ getFieldError('category') }}
+        </div>
       </div>
     </div>
 
-    <div class="mb-3">
-      <label for="description" class="form-label">Des
+    <div class="form-row">
+      <div class="form-group">
+        <label for="outputType">Output Type *</label>
+        <select 
+          id="outputType"
+          formControlName="outputType"
+          [class.invalid]="isFieldInvalid('outputType')">
+          <option value="">Select output type</option>
+          <option *ngFor="let output of toolOutputs" [value]="output">
+            {{ getOutputLabel(output) }}
+          </option>
+        </select>
+        <div *ngIf="isFieldInvalid('outputType')" class="error-message">
+          {{ getFieldError('outputType') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status *</label>
+        <select 
+          id="status"
+          formControlName="status"
+          [class.invalid]="isFieldInvalid('status')">
+          <option value="">Select status</option>
+          <option *ngFor="let status of toolStatuses" [value]="status">
+            {{ getStatusLabel(status) }}
+          </option>
+        </select>
+        <div *ngIf="isFieldInvalid('status')" class="error-message">
+          {{ getFieldError('status') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea 
+        id="description"
+        formControlName="description"
+        [class.invalid]="isFieldInvalid('description')"
+        placeholder="Enter tool description"
+        rows="3"></textarea>
+      <div *ngIf="isFieldInvalid('description')" class="error-message">
+        {{ getFieldError('description') }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="prompt">Prompt *</label>
+      <textarea 
+        id="prompt"
+        formControlName="prompt"
+        [class.invalid]="isFieldInvalid('prompt')"
+        placeholder="Enter AI tool prompt"
+        rows="5"></textarea>
+      <div *ngIf="isFieldInvalid('prompt')" class="error-message">
+        {{ getFieldError('prompt') }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="promptVersion">Prompt Version</label>
+        <input 
+          id="promptVersion"
+          type="text" 
+          formControlName="promptVersion"
+          [class.invalid]="isFieldInvalid('promptVersion')"
+          placeholder="v1.0" />
+        <div *ngIf="isFieldInvalid('promptVersion')" class="error-message">
+          {{ getFieldError('promptVersion') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="aiModelId">AI Model *</label>
+        <select 
+          id="aiModelId"
+          formControlName="aiModelId"
+          [class.invalid]="isFieldInvalid('aiModelId')">
+          <option value="">Select AI model</option>
+          <option *ngFor="let model of aiModels" [value]="model.id">
+            {{ model.displayName }}
+          </option>
+        </select>
+        <div *ngIf="isFieldInvalid('aiModelId')" class="error-message">
+          {{ getFieldError('aiModelId') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="htmlForm">HTML Form (JSON)</label>
+      <textarea 
+        id="htmlForm"
+        formControlName="htmlForm"
+        placeholder="Enter JSON for HTML form (optional)"
+        rows="4"></textarea>
+      <div *ngIf="htmlFormError" class="error-message">
+        {{ htmlFormError }}
+      </div>
+    </div>
+
+    <!-- HTML Form Preview -->
+    <div class="form-group" *ngIf="htmlFormPreview || htmlFormError">
+      <label>Form Preview</label>
+      <div class="form-preview-container">
+        <div *ngIf="htmlFormPreview" [innerHTML]="htmlFormPreview" class="form-preview-content"></div>
+        <div *ngIf="htmlFormError" class="form-preview-error">
+          A preview of the form will be shown here once you provide valid JSON
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="iconPath">Icon Path</label>
+      <input 
+        id="iconPath"
+        type="text" 
+        formControlName="iconPath"
+        [class.invalid]="isFieldInvalid('iconPath')"
+        placeholder="/assets/icons/tool.png" />
+      <div *ngIf="isFieldInvalid('iconPath')" class="error-message">
+        {{ getFieldError('iconPath') }}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancel()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading">
+        <i class="pi pi-save"></i>
+        {{ isEdit ? 'Update' : 'Create' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,24 +1,23 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
-// Routes principales de l'application
-const routes: Routes = [
-  // Redirection vers la liste des outils par défaut
-  { path: '', redirectTo: 'tools', pathMatch: 'full' },
-
-  // Chargement paresseux (lazy loading) du module ToolManagment
+export const routes: Routes = [
+  { path: '', redirectTo: 'tools/list', pathMatch: 'full' },
   {
     path: 'tools',
-    loadChildren: () =>
-      import('./tool-managment/tool-managment.module').then(m => m.ToolManagmentModule)
+    children: [
+      { 
+        path: 'list', 
+        loadComponent: () => import('./list/list/list.component').then(m => m.ListComponent) 
+      },
+      { 
+        path: 'add', 
+        loadComponent: () => import('./list/add-edit/add-edit.component').then(m => m.AddEditComponent) 
+      },
+      { 
+        path: 'edit/:id', 
+        loadComponent: () => import('./list/add-edit/add-edit.component').then(m => m.AddEditComponent) 
+      }
+    ]
   },
-
-  // Page 404 si la route n'existe pas
-  { path: '**', redirectTo: 'tools' }
+  { path: '**', redirectTo: 'tools/list', pathMatch: 'full' }
 ];
-
-@NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
-})
-export class AppRoutingModule {}
