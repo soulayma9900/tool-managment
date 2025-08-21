@@ -1,0 +1,38 @@
+<div class="container mt-4">
+  <h2>Liste des Outils</h2>
+
+  <div class="mb-3 text-end">
+    <button class="btn btn-primary" (click)="onAdd()">
+      Ajouter un outil
+    </button>
+  </div>
+
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let tool of tools">
+        <td>{{ tool.id }}</td>
+        <td>{{ tool.name }}</td>
+        <td>{{ tool.description }}</td>
+        <td>
+          <button class="btn btn-sm btn-warning me-2" (click)="onEdit(tool)">
+            Modifier
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(tool.id)">
+            Supprimer
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="tools.length === 0">
+        <td colspan="4" class="text-center">Aucun outil trouvé</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

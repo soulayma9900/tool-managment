@@ -1,0 +1,20 @@
+<div class="container mt-4">
+  <h2 *ngIf="!isEditMode">Ajouter un Outil</h2>
+  <h2 *ngIf="isEditMode">Modifier l'Outil</h2>
+
+  <form [formGroup]="toolForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="mb-3">
+      <label for="name" class="form-label">Nom :</label>
+      <input
+        type="text"
+        id="name"
+        class="form-control"
+        formControlName="name"
+      />
+      <div *ngIf="toolForm.get('name')?.touched && toolForm.get('name')?.invalid" class="text-danger">
+        Le nom est obligatoire et doit contenir au maximum 255 caractères
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="description" class="form-label">Des
